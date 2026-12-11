@@ -73,7 +73,7 @@ const PLAN=[
 let api=null,tm;
 function save(){S.v=(S.v||0)+1;try{localStorage.setItem('killa',JSON.stringify(S))}catch(e){}render();
  if(!api)return;clearTimeout(tm);tm=setTimeout(()=>{const j=JSON.stringify(S).replace(/</g,'\\u003c');
- const i=TPL.indexOf('id="data">')+10,k=TPL.indexOf('</script>',i);api.publish(TPL.slice(0,i)+j+TPL.slice(k)).catch(()=>{})},1200)}
+ const i=TPL.indexOf('id="data">')+10,k=TPL.indexOf('<\/script>',i);api.publish(TPL.slice(0,i)+j+TPL.slice(k)).catch(()=>{})},1200)}
 window.claude?.use?.('artifact').then(a=>api=a).catch(()=>{});
 function vacs(){return PLAN.map(([n,o],i)=>{const r=S.vac[i]||{};return{i,n,due:add(S.nasc,o),...r}})}
 function st(v){if(v.dt)return['ok','Aplicada '+br(v.dt)];const d=days(today,v.due);return d<0?['late','Atrasada ('+(-d)+' d)']:d<=7?['soon','Em '+d+' d']:['', 'Prevista']}
