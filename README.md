@@ -11,4 +11,4 @@ Em alguns minutos o app fica em `https://andreigith.github.io/Killa/`.
 
 ## Dados
 
-Os registros ficam salvos no navegador de cada aparelho. Use **Copiar backup** / **Importar** na aba Início para levar os dados de um aparelho a outro.
+Os registros ficam em `dados.json` neste repositório. Cada pessoa cola uma vez, na aba Início, uma chave do GitHub (fine-grained token) com acesso só ao repositório Killa e permissão **Contents: Read and write**. A chave fica salva apenas no aparelho.

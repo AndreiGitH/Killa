@@ -71,7 +71,27 @@ const PLAN=[
 ['V8/V10 · 3ª dose',87],['V8/V10 · 4ª dose (reforço ≥16 sem.)',112],['Antirrábica',120],
 ['Reforço anual V8/V10',477],['Reforço anual antirrábica',485],['Reforço anual gripe',446]];
 let api=null,tm;
+const GH={tok:'',sha:null,url:'https://api.github.com/repos/AndreiGitH/Killa/contents/dados.json'};
+try{GH.tok=localStorage.getItem('killa-tok')||''}catch(e){}
+let pend=false,ghMsg='Sem chave: os dados ficam só neste aparelho.',gt;
+const b64e=s=>btoa(unescape(encodeURIComponent(s))),b64d=s=>decodeURIComponent(escape(atob(s.replace(/\s/g,''))));
+const hdr=()=>({Authorization:'Bearer '+GH.tok,Accept:'application/vnd.github+json'});
+function msg(t){ghMsg=t;const e=$('#ghs');if(e)e.textContent=t}
+async function ghGet(){if(!GH.tok||pend)return;msg('Buscando dados no GitHub…');
+ try{const r=await fetch(GH.url+'?t='+Date.now(),{headers:hdr(),cache:'no-store'});
+  if(r.status==404){GH.sha=null;msg('Ainda não há dados no GitHub; o próximo registro cria o arquivo.');return}
+  if(!r.ok)throw r.status;const j=await r.json();GH.sha=j.sha;const o=JSON.parse(b64d(j.content));
+  S=o;try{localStorage.setItem('killa',JSON.stringify(S))}catch(e){}render();msg('Sincronizado às '+new Date().toLocaleTimeString('pt-BR').slice(0,5))}
+ catch(e){msg(e==401?'Chave inválida ou expirada.':'Sem conexão com o GitHub ('+e+'). Os dados ficam salvos aqui e sobem depois.')}}
+async function ghPut(){if(!GH.tok)return;msg('Enviando…');
+ for(let k=0;k<2;k++){try{
+  if(k||GH.sha===null){const r=await fetch(GH.url+'?t='+Date.now(),{headers:hdr(),cache:'no-store'});GH.sha=r.ok?(await r.json()).sha:null}
+  const r=await fetch(GH.url,{method:'PUT',headers:hdr(),body:JSON.stringify({message:'Registro da Killa',content:b64e(JSON.stringify(S,null,1)),...(GH.sha?{sha:GH.sha}:{})})});
+  if(r.ok){GH.sha=(await r.json()).content.sha;msg('Salvo no GitHub às '+new Date().toLocaleTimeString('pt-BR').slice(0,5));return}
+  if(r.status!=409&&r.status!=422)throw r.status}catch(e){msg(e==401||e==403?'A chave não tem permissão de gravar.':'Falha ao enviar ('+e+'). Tente "Atualizar agora".');return}}
+ msg('Conflito ao salvar. Toque em "Atualizar agora".')}
 function save(){S.v=(S.v||0)+1;try{localStorage.setItem('killa',JSON.stringify(S))}catch(e){}render();
+ if(GH.tok){clearTimeout(gt);pend=true;gt=setTimeout(()=>ghPut().finally(()=>pend=false),800)}
  if(!api)return;clearTimeout(tm);tm=setTimeout(()=>{const j=JSON.stringify(S).replace(/</g,'\\u003c');
  const i=TPL.indexOf('id="data">')+10,k=TPL.indexOf('<\/script>',i);api.publish(TPL.slice(0,i)+j+TPL.slice(k)).catch(()=>{})},1200)}
 window.claude?.use?.('artifact').then(a=>api=a).catch(()=>{});
@@ -93,6 +113,7 @@ const F=food(),last=S.peso[S.peso.length-1];
 $('#t-inicio').innerHTML=`<div class="kpi"><div><b>${last?String(last.kg).replace('.',','):'–'}</b>kg ${last?'em '+br(last.d):''}</div><div><b>${F.g??'–'}</b>g de ração/dia</div><div><b>${F.ref}×</b>refeições/dia</div><div><b>${vacs().filter(v=>v.dt).length}/${PLAN.length}</b>vacinas</div></div>
 <div class="card" style="margin-top:14px"><h2>Dados da Killa</h2><div class="grid"><div><label for="nm">Nome</label><input id="nm" value="${esc(S.nome)}"></div><div><label for="nasc">Nascimento</label><input id="nasc" type="date" value="${S.nasc}"></div><div><label for="kg">kcal por grama da ração</label><input id="kg" type="number" step="0.1" value="${S.kcalg}"></div></div>
 <p class="mut">Nascimento estimado em 2 meses atrás — troque pela data real e todo o calendário se ajusta. O kcal/g está no rótulo da ração (kcal/kg ÷ 1000).</p></div>
+<div class="card"><h2>Sincronizar no GitHub</h2><p class="mut" id="ghs">${esc(ghMsg)}</p><div class="grid"><div><label for="tok">Chave (token) do GitHub</label><input id="tok" type="password" autocomplete="off" placeholder="${GH.tok?'salva neste aparelho':'github_pat_…'}"></div><button id="tsave">Salvar chave</button>${GH.tok?'<button class="g" id="tsync">Atualizar agora</button>':''}</div></div>
 <div class="card"><h2>Backup</h2><p class="mut">Os registros ficam neste navegador. Copie o backup e guarde (WhatsApp, nota) para levar a outro aparelho.</p><div class="grid"><button id="exp">Copiar backup</button><label class="g" style="display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);font-size:16px">Importar arquivo<input id="imp" type="file" accept=".json,.txt" hidden></label></div><textarea id="bk" rows="3" placeholder="…ou cole o backup aqui" style="margin-top:10px"></textarea><button class="g" id="cole" style="margin-top:8px">Restaurar do texto colado</button></div>
 <div class="card"><h2>Pendências</h2>${vacs().filter(v=>!v.dt&&days(today,v.due)<=14).map(v=>`<div class="row"><span>${esc(v.n)}</span><span class="tag ${st(v)[0]}">${st(v)[1]} · ${br(v.due)}</span></div>`).join('')||'<p class="mut">Nada nas próximas 2 semanas.</p>'}</div>`;
 $('#t-vacinas').innerHTML=`<div class="card"><h2>Carteira de vacinação</h2><p class="mut">Calendário típico para filhotes no Brasil, contado a partir do nascimento. Confirme marcas e intervalos com a veterinária. Banhos fora de casa e passeios só depois do ciclo completo.</p>
@@ -117,6 +138,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.dataset.t){tab=b.dataset.t;history.replaceState(null,'','#'+tab);render();scrollTo(0,0)}
  else if(b.id=='padd'){const kg=parseFloat($('#pk').value.replace(',','.'));if(!kg)return;S.peso.push({d:$('#pd').value||today,kg,g:parseInt($('#pg').value)||null});S.peso.sort((a,b)=>a.d<b.d?-1:1);save()}
  else if(b.id=='exp'){const t=JSON.stringify(S);$('#bk').value=t;navigator.clipboard?.writeText(t).then(()=>b.textContent='Copiado!',()=>b.textContent='Copie do campo abaixo')}
+ else if(b.id=='tsave'){const v=$('#tok').value.trim();GH.tok=v;try{v?localStorage.setItem('killa-tok',v):localStorage.removeItem('killa-tok')}catch(e){}render();ghGet()}
+ else if(b.id=='tsync'){ghGet()}
  else if(b.id=='cole'){restore($('#bk').value)}
  else if(b.dataset.add){const k=b.dataset.add,o={};document.querySelectorAll(`[id^="${k}-"]`).forEach(i=>o[i.id.split('-')[1]]=i.value);if(!o.d)return;S[k].push(o);save()}
  else if(b.dataset.del){if(b.dataset.c){S[b.dataset.del].splice(+b.dataset.i,1);save()}else{b.dataset.c=1;b.textContent='Confirmar?'}}});
@@ -125,6 +148,7 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.id=='imp'&&t.files[0]){t.files[0].text().then(restore);return}
  if(t.dataset.v){(S.vac[t.dataset.v]??={})[t.dataset.f]=t.value;save()}
  else if(t.id=='nasc'&&t.value){S.nasc=t.value;save()}else if(t.id=='nm'){S.nome=t.value;save()}else if(t.id=='kg'){S.kcalg=parseFloat(t.value)||3.8;save()}});
-render();
+render();ghGet();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)ghGet()});
 }</script>
 </body></html>
