@@ -1,5 +1,5 @@
 {
- "v": 19,
+ "v": 20,
  "nome": "Killa",
  "nasc": "2026-10-08",
  "kcalg": 3.77,
@@ -48,6 +48,11 @@
    "d": "2026-12-20",
    "m": "Exame hemograma",
    "n": "Tirou sangue"
+  },
+  {
+   "d": "2026-12-19",
+   "m": "Hemograma",
+   "n": " No. do Exame: 001/195350                          Data Entrada..:  19/12/2026 Nome .......: Killa (6432)                        Espécie..:CANINO Raça........: DACHSHUND                           Idade: 0   Ano(s) 2  Mes(es)  7  Dia(s)  Sexo........: FEMEA                               Prop.:Luiza Carvalho Almeida Médico  Vet.: REBECA NATALIA O DE S COSTA         Clínica Vet.: CENTERVET COSTA AZUL Crmv........: 7094      ____________________________________________________________________________________________________ HEMOGRAMA ERITROGRAMA VALORES OBTIDOS     ERITRÓCITO                 HEMOGLOBINA                HEMATÓCRITO                V.C.M.                    H.C.M.                     C.H.C.M.                   RDW-CV:                   ERITROBLASTO:          6,0 12,7 42,3  70,5 21,2 30,0 14,00  0 VALORES DE REFERÊNCIA CANINO 0 A 3 MESES   3,50 -  6,00        milhões/µL   8,50 - 13,00             g/dL    26,00 - 39,00             %       69,00 - 83,00             fL      22,00 - 25,00             pg      30,00 - 34,00             g/dL    12,00 - 15,00             %     (Observado durante a contagem diferencial)     PLAQUETAS:                OBSERVAÇÃO:     CÉLULAS NUCLEADAS             LEUCÓCITOS                 254.000 LEUCOGRAMA VALORES OBTIDOS   12.900   12.900 /µL            /µL            166 a 500 mil/µL VALORES DE REFERÊNCIA 8,5 a 17,3 mil/µL 8,5 a 17,3 mil/µL     CONTAGEM DIFERENCIAL        %         µL      Relativo       Absoluto     METAMIELÓCITO                0     BASTONETE                      SEGMENTADO                     EOSINÓFILO                     LINFÓCITO                      MONÓCITO                       BASÓFILO                     0  45   2  51   2   0        0        0    5.805      258    6.579      258        0 0      % 0 - 1  % 47 - 68 % 1 - 5  % 30 - 48 % 1 - 10 % 0      %   0         µL   0 - 170   µL 3300 - 13000 µL  90 - 850   µL 3100 - 6900  µL 100 - 1370  µL   0         µL CONTAGEM DIFERENCIAL DA SÉRIE LEUCOCITÁRIA E PLAQUETAS CONFIRMADA POR MICROSCOPIA OPTICA POR PROFISSIONAL QUALIFICADO.     PROTEINA PLASMÁTICA         6,0 COLETADO EM: 19/12/2026  LIBERADO EM: 19/12/2026 14:54"
   }
  ],
  "banho": []
